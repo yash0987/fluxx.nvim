@@ -1,17 +1,22 @@
+local fluxx = require("fluxx")
 local fo = require("fluxx.fo")
 local utils = require("fluxx.utils")
 
 local mark = {}
 
 
-local project_key = function()
-	return vim.fn.getcwd()
+local get_buf_name = function(id)
+	if id == nil then
+		return fo.normalize_path(vim.api.nvim_buf_get_name(0), utils.project_key())
+	elseif type(id) == "string" then
+		return fo.normalize_path(id, utils.project_key())
+	end
 end
 
 
-local get_cursor_and_file_info = function()
-	local filepath = vim.fn.fnamemodify(vim.api.nvim_buf_get_name(0), ":p")
+local get_cursor_and_file_info = function(filepath)
 	local cursor_pos = vim.api.nvim_win_get_cursor(0)
+	filepath = filepath or vim.fn.fnamemodify(vim.api.nvim_buf_get_name(0), ":p")
 
 	return {
 		filepath = filepath,
@@ -20,15 +25,13 @@ local get_cursor_and_file_info = function()
 end
 
 
-mark.mark_file = function()
-	local key = project_key()
-	local content = fo.read_file(utils.cache_path)
-	if content[key] == nil then
-		content[key] = {}
-	end
+mark.mark_file = function(file_or_buf_name)
+	local buf_name = get_buf_name(file_or_buf_name)
+	local p_key = utils.project_key()
+	local project_config = fluxx.get_project_config(p_key)
 
-	table.insert(content[key], get_cursor_and_file_info())
-	fo.write_file(utils.cache_path, content)
+	table.insert(project_config.marks, get_cursor_and_file_info(buf_name))
+	fluxx.save_changes()
 end
 
 

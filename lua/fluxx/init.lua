@@ -1,56 +1,51 @@
 local fo = require("fluxx.fo")
+local ui = require("fluxx.ui")
 local utils = require("fluxx.utils")
 
 local M = {}
 
+FluxxConfig = FluxxConfig or {}
 
-local create_floating_window = function(opts)
-	local width = opts.width or math.floor(vim.o.columns * 0.4)
-	local height = opts.height or math.floor(vim.o.lines * 0.3)
-	local row = math.floor((vim.o.lines - height) / 2)
-	local col = math.floor((vim.o.columns - width) / 2)
 
-	local win_config = {
-		relative = "editor",
-		row = row,
-		col = col,
-		style = "minimal",
-		border = "rounded",
-		title = "Fluxx Navigator",
-		title_pos = "center",
-		width = width,
-		height = height
-	}
-	local buf = vim.api.nvim_create_buf(false, true)
-	local win = vim.api.nvim_open_win(buf, true, win_config)
-
-	vim.api.nvim_set_option_value("cursorline", true, { win = win })
-	vim.api.nvim_set_option_value("cursorlineopt", "screenline", { win = win })
-
-	return { win = win, buf = buf }
+M.save_changes = function()
+	fo.write_file(utils.cache_path, FluxxConfig)
 end
+
+
+local state = {
+	floats = {}
+}
 
 
 M.setup = function(opts)
 	if not fo.file_exist(utils.cache_path) then
 		print("fluxx-data.json not exist")
-		if fo.write_file(utils.cache_path, {}) then
+		if fo.write_file(utils.cache_path, { projects = {} }) then
 			print("fluxx-data.json created in config-data path")
 		end
 	end
 
-	vim.keymap.set("n", "<leader>fx", function()
-		local win_info = create_floating_window(opts)
-		local json_content = fo.read_file(utils.cache_path)
+	FluxxConfig = fo.read_file(utils.cache_path)
 
+	vim.keymap.set("n", "<leader>fx", function()
+		state.floats = 	ui.create_floating_window(opts)
 		local lines = {}
-		local curr_project_marks = json_content[vim.fn.getcwd()] or {}
-		for key, value in ipairs(curr_project_marks) do
-			table.insert(lines, string.format("%d %s", key, value.filepath))
+		local curr_project_marks = M.get_project_config(utils.project_key()) or { marks = {} }
+
+		for key, value in ipairs(curr_project_marks.marks) do
+			table.insert(lines, value.filepath)
 		end
 
-		vim.api.nvim_buf_set_lines(win_info.buf, 0, -1, true, lines)
+		vim.api.nvim_buf_set_lines(state.floats.buf, 0, -1, true, lines)
 	end, {})
+end
+
+
+M.get_project_config = function(project_key)
+	if FluxxConfig.projects[project_key] == nil then
+		FluxxConfig.projects[project_key] = { marks = {} }
+	end
+	return FluxxConfig.projects[project_key]
 end
 
 
