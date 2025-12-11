@@ -58,7 +58,6 @@ fo.normalize_path = function(file_path, dir_path)
 		end
 	end
 
-	print(vim.inspect(table.concat(file_parts, split_seperator, common_idx)))
 	return table.concat(file_parts, split_seperator, common_idx)
 end
 

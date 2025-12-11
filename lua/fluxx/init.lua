@@ -17,6 +17,37 @@ local state = {
 }
 
 
+local function load_fluxx_config()
+	local config = fo.read_file(utils.cache_path)
+	local project_key = utils.project_key()
+	if config == nil or config.projects == nil then
+		config = {
+			projects = {
+				[project_key] = { marks = {} }
+			}
+		}
+	end
+
+	local proj = config.projects[project_key]
+	if proj == nil then
+		proj = { marks = {} }
+	end
+
+	local marks = proj.marks
+	for i, mark in pairs(marks) do
+		if type(mark) == string then
+			marks[i] = {
+				filepath = fo.normalize_path(mark, project_key)
+			}
+		end
+
+		marks[i].filepath = fo.normalize_path(mark.filepath, project_key)
+	end
+
+	return config
+end
+
+
 M.setup = function(opts)
 	if not fo.file_exist(utils.cache_path) then
 		print("fluxx-data.json not exist")
@@ -25,14 +56,14 @@ M.setup = function(opts)
 		end
 	end
 
-	FluxxConfig = fo.read_file(utils.cache_path)
+	FluxxConfig = load_fluxx_config()
 
 	vim.keymap.set("n", "<leader>fx", function()
 		state.floats = 	ui.create_floating_window(opts)
 		local lines = {}
 		local curr_project_marks = M.get_project_config(utils.project_key()) or { marks = {} }
 
-		for key, value in ipairs(curr_project_marks.marks) do
+		for i, value in ipairs(curr_project_marks.marks) do
 			table.insert(lines, value.filepath)
 		end
 
