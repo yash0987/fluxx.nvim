@@ -45,9 +45,15 @@ end
 
 
 fo.normalize_path = function(file_path, dir_path)
+	file_path = to_linux_path(file_path)
+	dir_path = to_linux_path(dir_path)
+	if string.find(file_path, dir_path) ~= 1 then
+		return file_path
+	end
+
 	local split_seperator = "/"
-	local file_parts = utils.split(to_linux_path(file_path), split_seperator)
-	local dir_parts = utils.split(to_linux_path(dir_path), split_seperator)
+	local file_parts = utils.split(file_path, split_seperator)
+	local dir_parts = utils.split(dir_path, split_seperator)
 
 	local common_idx = 1
 	for i = 1, math.min(#file_parts, #dir_parts) do
@@ -58,7 +64,8 @@ fo.normalize_path = function(file_path, dir_path)
 		end
 	end
 
-	return table.concat(file_parts, split_seperator, common_idx)
+	local path_prefix = ""
+	return path_prefix .. table.concat(file_parts, split_seperator, common_idx)
 end
 
 
