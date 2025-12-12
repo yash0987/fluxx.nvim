@@ -68,6 +68,11 @@ M.setup = function(opts)
 		end
 
 		vim.api.nvim_buf_set_lines(state.floats.buf, 0, -1, true, lines)
+
+		vim.keymap.set("n", "q", function()
+			vim.api.nvim_win_hide(state.floats.win)
+			-- TODO -> save changes and overwritten fluxx-config
+		end, { buffer = state.floats.buf })
 	end, {})
 end
 
