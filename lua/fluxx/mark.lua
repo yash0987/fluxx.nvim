@@ -1,5 +1,4 @@
 local fluxx = require("fluxx")
-local fo = require("fluxx.fo")
 local utils = require("fluxx.utils")
 
 local mark = {}
@@ -7,9 +6,9 @@ local mark = {}
 
 local get_buf_name = function(id)
 	if id == nil then
-		return fo.normalize_path(vim.api.nvim_buf_get_name(0), utils.project_key())
+		return vim.fs.relpath(utils.project_key(), vim.api.nvim_buf_get_name(0))
 	elseif type(id) == "string" then
-		return fo.normalize_path(id, utils.project_key())
+		return vim.fs.relpath(utils.project_key(), vim.api.nvim_buf_get_name(0))
 	end
 end
 
