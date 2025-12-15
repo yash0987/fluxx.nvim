@@ -18,17 +18,23 @@ local state = {
 
 
 local function load_fluxx_config()
-	local config = fo.read_file(utils.cache_path)
-	local project_key = utils.project_key()
+	local success, config = pcall(fo.read_file, utils.cache_path)
+	local error_msg_empty_file = 'Expected value but found T_END at character 1'
+	if not success and config == error_msg_empty_file then
+		print(config)
+		config = nil
+	end
+
+	local p_key = utils.project_key()
 	if config == nil or config.projects == nil then
 		config = {
 			projects = {
-				[project_key] = { marks = {} }
+				[p_key] = { marks = {} }
 			}
 		}
 	end
 
-	local proj = config.projects[project_key]
+	local proj = config.projects[p_key]
 	if proj == nil then
 		proj = { marks = {} }
 	end
@@ -37,11 +43,11 @@ local function load_fluxx_config()
 	for i, mark in pairs(marks) do
 		if type(mark) == string then
 			marks[i] = {
-				filepath = fo.normalize_path(mark, project_key)
+				filepath = vim.fs.relpath(p_key, mark)
 			}
 		end
 
-		marks[i].filepath = fo.normalize_path(mark.filepath, project_key)
+		marks[i].filepath = vim.fs.relpath(p_key, mark.filepath)
 	end
 
 	return config
