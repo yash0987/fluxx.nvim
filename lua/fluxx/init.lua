@@ -43,11 +43,13 @@ local function load_fluxx_config()
 	for i, mark in pairs(marks) do
 		if type(mark) == string then
 			marks[i] = {
-				filepath = vim.fs.relpath(p_key, mark)
+				absolute_file_path = mark,
+				relative_file_path = vim.fs.relpath(p_key, mark) or mark
 			}
 		end
 
-		marks[i].filepath = vim.fs.relpath(p_key, mark.filepath)
+		marks[i].absolute_file_path = mark.absolute_file_path
+		marks[i].relative_file_path = vim.fs.relpath(p_key, mark.absolute_file_path) or mark.absolute_file_path
 	end
 
 	return config
@@ -70,7 +72,7 @@ M.setup = function(opts)
 		local curr_project_marks = M.get_project_config(utils.project_key()) or { marks = {} }
 
 		for i, value in ipairs(curr_project_marks.marks) do
-			table.insert(lines, value.filepath)
+			table.insert(lines, value.relative_file_path)
 		end
 
 		vim.api.nvim_buf_set_lines(state.floats.buf, 0, -1, true, lines)

@@ -6,19 +6,21 @@ local mark = {}
 
 local get_buf_name = function(id)
 	if id == nil then
-		return vim.fs.relpath(utils.project_key(), vim.api.nvim_buf_get_name(0))
+		return vim.api.nvim_buf_get_name(0)
 	elseif type(id) == "string" then
-		return vim.fs.relpath(utils.project_key(), vim.api.nvim_buf_get_name(0))
+		return id
 	end
 end
 
 
 local get_cursor_and_file_info = function(filepath)
 	local cursor_pos = vim.api.nvim_win_get_cursor(0)
+	local project_key = utils.project_key()
 	filepath = filepath or vim.fn.fnamemodify(vim.api.nvim_buf_get_name(0), ":p")
 
 	return {
-		filepath = filepath,
+		absolute_file_path = filepath,
+		relative_file_path = vim.fs.relpath(project_key, filepath) or filepath,
 		cursor_pos = cursor_pos
 	}
 end
