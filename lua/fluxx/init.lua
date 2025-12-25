@@ -1,5 +1,4 @@
 local fo = require("fluxx.fo")
-local ui = require("fluxx.ui")
 local utils = require("fluxx.utils")
 
 local M = {}
@@ -10,11 +9,6 @@ FluxxConfig = FluxxConfig or {}
 M.save_changes = function()
 	fo.write_file(utils.cache_path, FluxxConfig)
 end
-
-
-local state = {
-	floats = {}
-}
 
 
 local function load_fluxx_config()
@@ -65,23 +59,6 @@ M.setup = function(opts)
 	end
 
 	FluxxConfig = load_fluxx_config()
-
-	vim.keymap.set("n", "<leader>fx", function()
-		state.floats = 	ui.create_floating_window(opts)
-		local lines = {}
-		local curr_project_marks = M.get_project_config(utils.project_key()) or { marks = {} }
-
-		for i, value in ipairs(curr_project_marks.marks) do
-			table.insert(lines, value.relative_file_path)
-		end
-
-		vim.api.nvim_buf_set_lines(state.floats.buf, 0, -1, true, lines)
-
-		vim.keymap.set("n", "q", function()
-			vim.api.nvim_win_hide(state.floats.win)
-			-- TODO -> save changes and overwritten fluxx-config
-		end, { buffer = state.floats.buf })
-	end, {})
 end
 
 
