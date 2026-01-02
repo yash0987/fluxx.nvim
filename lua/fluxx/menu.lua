@@ -2,7 +2,9 @@ local fluxx = require("fluxx")
 local utils = require("fluxx.utils")
 
 local menu = {}
-local state = {}
+local state = {
+	floats = {}
+}
 
 menu.create_floating_window = function(opts)
 	local width = opts.width or math.floor(vim.o.columns * 0.4)
@@ -21,7 +23,8 @@ menu.create_floating_window = function(opts)
 		width = width,
 		height = height
 	}
-	local buf = vim.api.nvim_create_buf(false, true)
+
+	local buf = state.floats.buf or vim.api.nvim_create_buf(false, true)
 	local win = vim.api.nvim_open_win(buf, true, win_config)
 
 	vim.api.nvim_set_option_value("cursorline", true, { win = win })
@@ -96,6 +99,12 @@ menu.open_fluxx_win = function (opts)
 	end
 
 	vim.api.nvim_buf_set_lines(state.floats.buf, 0, -1, true, lines)
+
+	vim.keymap.set("n", "<CR>", function()
+		local select_file_idx = vim.fn.line(".")
+		vim.api.nvim_win_hide(state.floats.win)
+		menu.file(select_file_idx)
+	end, { buffer = state.floats.buf })
 
 	vim.keymap.set("n", "q", function()
 		vim.api.nvim_win_hide(state.floats.win)
