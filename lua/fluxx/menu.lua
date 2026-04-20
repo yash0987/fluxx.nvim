@@ -116,6 +116,9 @@ menu.open_fluxx_win = function (opts)
 		end
 
 		for _, path in ipairs(edited_buf_paths) do
+			if path == "" then
+				goto continue
+			end
 			local normalized_path = vim.fs.normalize(path)
 			local abspath = vim.fs.abspath(normalized_path)
 			local relpath = vim.fs.relpath(utils.project_key(), normalized_path) or normalized_path
@@ -135,6 +138,7 @@ menu.open_fluxx_win = function (opts)
 					}
 				)
 			end
+		    ::continue::
 		end
 
 		fluxx.set_project_config(utils.project_key(), { marks = edited_marks })
