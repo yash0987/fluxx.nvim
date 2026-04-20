@@ -107,8 +107,39 @@ menu.open_fluxx_win = function (opts)
 	end, { buffer = state.floats.buf })
 
 	vim.keymap.set("n", "q", function()
+		local edited_marks = {}
+		local edited_buf_paths = vim.api.nvim_buf_get_lines(state.floats.buf, 0, -1, true)
+
+		local seen_marks = {}
+		for idx, value in ipairs(curr_project_marks.marks) do
+			seen_marks[value.relative_file_path] = idx
+		end
+
+		for _, path in ipairs(edited_buf_paths) do
+			local normalized_path = vim.fs.normalize(path)
+			local abspath = vim.fs.abspath(normalized_path)
+			local relpath = vim.fs.relpath(utils.project_key(), normalized_path) or normalized_path
+
+			if seen_marks[path] ~= nil then
+				table.insert(
+					edited_marks,
+					curr_project_marks.marks[seen_marks[path]]
+				)
+			else
+				table.insert(
+					edited_marks,
+					{
+						relative_file_path = relpath,
+						absolute_file_path = vim.fs.normalize(abspath),
+						cursor_pos = {0,0}
+					}
+				)
+			end
+		end
+
+		fluxx.set_project_config(utils.project_key(), { marks = edited_marks })
+		fluxx.save_changes()
 		vim.api.nvim_win_hide(state.floats.win)
-		-- TODO -> save changes and overwritten fluxx-config
 	end, { buffer = state.floats.buf })
 end
 

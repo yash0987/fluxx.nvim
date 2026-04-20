@@ -70,4 +70,12 @@ M.get_project_config = function(project_key)
 end
 
 
+M.set_project_config = function(project_key, marks)
+	if FluxxConfig.projects[project_key] == nil then
+		FluxxConfig.projects[project_key] = { marks = {} }
+	end
+	FluxxConfig.projects[project_key] = marks
+end
+
+
 return M
